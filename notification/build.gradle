@@ -1,0 +1,10 @@
+tasks.named('run') {
+    environment 'PORT', '8081'
+    environment 'DB_URL', 'jdbc:postgresql://localhost:5432/notification_db'
+    environment 'DB_USER', 'app'
+    environment 'DB_PASSWORD', 'app'
+    environment 'RABBITMQ_HOST', 'localhost'
+    environment 'RABBITMQ_PORT', '5672'
+    environment 'RABBITMQ_USER', 'app'
+    environment 'RABBITMQ_PASSWORD', 'app'
+}

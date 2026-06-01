@@ -1,0 +1,63 @@
+allprojects {
+    group = 'com.oyindonesia'
+    version = '1.0-SNAPSHOT'
+}
+
+ext {
+    sparkVersion = '2.9.4'
+    postgresqlVersion = '42.7.5'
+    amqpVersion = '5.22.0'
+    flywayVersion = '10.21.0'
+    gsonVersion = '2.11.0'
+    lombokVersion = '1.18.36'
+    validationVersion = '3.1.0'
+    hibernateValidatorVersion = '8.0.2.Final'
+    guiceVersion = '7.0.0'
+    logbackVersion = '1.5.12'
+    mockitoVersion = '5.14.2'
+}
+
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'application'
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(17)
+        }
+    }
+
+    repositories {
+        mavenCentral()
+    }
+
+    application {
+        mainClass = 'com.oyindonesia.Main'
+    }
+
+    dependencies {
+        implementation "com.sparkjava:spark-core:${sparkVersion}"
+        implementation "org.postgresql:postgresql:${postgresqlVersion}"
+        implementation "com.rabbitmq:amqp-client:${amqpVersion}"
+        implementation "org.flywaydb:flyway-core:${flywayVersion}"
+        implementation "org.flywaydb:flyway-database-postgresql:${flywayVersion}"
+        implementation "com.google.code.gson:gson:${gsonVersion}"
+        implementation "jakarta.validation:jakarta.validation-api:${validationVersion}"
+        implementation "org.hibernate.validator:hibernate-validator:${hibernateValidatorVersion}"
+        implementation 'org.glassfish:jakarta.el:4.0.2'
+        implementation "com.google.inject:guice:${guiceVersion}"
+        implementation "ch.qos.logback:logback-classic:${logbackVersion}"
+
+        compileOnly "org.projectlombok:lombok:${lombokVersion}"
+        annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+
+        testImplementation platform('org.junit:junit-bom:5.10.0')
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+        testImplementation "org.mockito:mockito-core:${mockitoVersion}"
+        testImplementation "org.mockito:mockito-junit-jupiter:${mockitoVersion}"
+    }
+
+    test {
+        useJUnitPlatform()
+    }
+}
