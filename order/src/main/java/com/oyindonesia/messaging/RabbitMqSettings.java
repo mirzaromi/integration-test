@@ -35,6 +35,10 @@ public class RabbitMqSettings {
     }
 
     private static String env(String key, String defaultValue) {
+        String property = System.getProperty(key);
+        if (property != null && !property.isBlank()) {
+            return property;
+        }
         String value = System.getenv(key);
         return value == null || value.isBlank() ? defaultValue : value;
     }

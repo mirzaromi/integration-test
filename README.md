@@ -30,6 +30,26 @@ Tests use JUnit 5 and Mockito (services, controllers, validators, message payloa
 
 Helper classes under `src/test/java/.../support/TestFixtures` are **not** test classes (no `@Test`); they only build sample requests. Run tests with `./gradlew test`.
 
+## Integration tests (Testcontainers)
+
+Requires **Docker** running locally or in CI.
+
+```bash
+./gradlew integrationTest
+# or per module:
+./gradlew :order:integrationTest
+./gradlew :notification:integrationTest
+```
+
+| Module | Test class | What it verifies |
+|--------|------------|------------------|
+| `order` | `OrderServiceImplIT` | Order saved in `order_db` + JSON message on queue `notification.order-created` |
+| `notification` | `OrderCreatedConsumerIT` | Message published to `order.exchange` / `order.created` → row in `notification_db` with `channel=amqp` |
+
+Integration tests live under `src/integrationTest/java`. They start their own Postgres and RabbitMQ containers (no need for `docker compose` during tests).
+
+`./gradlew check` runs **unit tests only**. Use `integrationTest` for full infrastructure verification.
+
 Build a single module:
 
 ```bash

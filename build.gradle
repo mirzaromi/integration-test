@@ -15,6 +15,8 @@ ext {
     guiceVersion = '7.0.0'
     logbackVersion = '1.5.12'
     mockitoVersion = '5.14.2'
+    testcontainersVersion = '1.20.4'
+    awaitilityVersion = '4.2.2'
 }
 
 subprojects {
@@ -33,6 +35,18 @@ subprojects {
 
     application {
         mainClass = 'com.oyindonesia.Main'
+    }
+
+    sourceSets {
+        integrationTest {
+            compileClasspath += sourceSets.main.output + configurations.testCompileClasspath
+            runtimeClasspath += output + compileClasspath
+        }
+    }
+
+    configurations {
+        integrationTestImplementation.extendsFrom testImplementation
+        integrationTestRuntimeOnly.extendsFrom testRuntimeOnly
     }
 
     dependencies {
@@ -55,9 +69,32 @@ subprojects {
         testImplementation 'org.junit.jupiter:junit-jupiter'
         testImplementation "org.mockito:mockito-core:${mockitoVersion}"
         testImplementation "org.mockito:mockito-junit-jupiter:${mockitoVersion}"
+
+        integrationTestImplementation platform("org.testcontainers:testcontainers-bom:${testcontainersVersion}")
+        integrationTestImplementation 'org.testcontainers:junit-jupiter'
+        integrationTestImplementation 'org.testcontainers:postgresql'
+        integrationTestImplementation 'org.testcontainers:rabbitmq'
+        integrationTestImplementation "org.awaitility:awaitility:${awaitilityVersion}"
     }
 
-    test {
+    tasks.named('test') {
         useJUnitPlatform()
     }
+
+    tasks.register('integrationTest', Test) {
+        description = 'Runs integration tests (requires Docker).'
+        group = 'verification'
+        testClassesDirs = sourceSets.integrationTest.output.classesDirs
+        classpath = sourceSets.integrationTest.runtimeClasspath
+        useJUnitPlatform()
+        shouldRunAfter tasks.named('test')
+    }
+
+    tasks.named('check') {
+        dependsOn tasks.named('test')
+    }
+}
+
+tasks.register('integrationTest') {
+    dependsOn subprojects.collect { it.tasks.named('integrationTest') }
 }
