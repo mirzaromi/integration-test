@@ -17,6 +17,8 @@ public final class GsonFactory {
                 .serializeNulls()
                 .registerTypeAdapter(Instant.class, (JsonSerializer<Instant>) (src, typeOfSrc, context) ->
                         new JsonPrimitive(src.toString()))
+                .registerTypeAdapter(Instant.class, (com.google.gson.JsonDeserializer<Instant>) (json, typeOfT, context) ->
+                        Instant.parse(json.getAsString()))
                 .create();
     }
 }
