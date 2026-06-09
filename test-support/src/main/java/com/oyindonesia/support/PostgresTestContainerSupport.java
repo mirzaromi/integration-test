@@ -38,6 +38,6 @@ public final class PostgresTestContainerSupport {
                 postgres.getHost(),
                 postgres.getFirstMappedPort(),
                 databaseName
-        );
+            );
     }
 }

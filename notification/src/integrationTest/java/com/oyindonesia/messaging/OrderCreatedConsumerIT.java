@@ -6,9 +6,7 @@ import com.google.inject.Injector;
 import com.oyindonesia.config.GsonFactory;
 import com.oyindonesia.db.Database;
 import com.oyindonesia.di.AppModule;
-import com.oyindonesia.support.IntegrationTestEnvironment;
-import com.oyindonesia.support.PostgresTestContainerSupport;
-import com.oyindonesia.support.RabbitMqTestContainerSupport;
+import com.oyindonesia.support.BaseIntegrationTest;
 import com.oyindonesia.support.RabbitMqTestTopology;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
@@ -18,10 +16,6 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.containers.RabbitMQContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.nio.charset.StandardCharsets;
 import java.sql.PreparedStatement;
@@ -31,14 +25,7 @@ import java.time.Duration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@Testcontainers(disabledWithoutDocker = true)
-class OrderCreatedConsumerIT {
-
-    @Container
-    static PostgreSQLContainer<?> postgres = PostgresTestContainerSupport.create();
-
-    @Container
-    static RabbitMQContainer rabbit = RabbitMqTestContainerSupport.create();
+class OrderCreatedConsumerIT extends BaseIntegrationTest {
 
     private static final Gson GSON = GsonFactory.create();
 
@@ -47,12 +34,7 @@ class OrderCreatedConsumerIT {
 
     @BeforeAll
     static void beforeAll() throws Exception {
-        String notificationDbUrl = PostgresTestContainerSupport.createModuleDatabase(
-                postgres,
-                "notification_db"
-        );
-        IntegrationTestEnvironment.applyDatabase(postgres, notificationDbUrl);
-        IntegrationTestEnvironment.applyRabbitMq(rabbit);
+        initializeEnvironment("notification_db");
 
         Database.migrate();
 
@@ -74,7 +56,6 @@ class OrderCreatedConsumerIT {
         if (consumer != null) {
             consumer.close();
         }
-        IntegrationTestEnvironment.clear();
     }
 
     @Test

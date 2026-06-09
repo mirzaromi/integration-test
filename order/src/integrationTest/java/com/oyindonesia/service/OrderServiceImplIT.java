@@ -13,9 +13,7 @@ import com.oyindonesia.messaging.OrderCreatedEvent;
 import com.oyindonesia.messaging.RabbitMqConfig;
 import com.oyindonesia.messaging.RabbitMqOrderEventPublisher;
 import com.oyindonesia.messaging.RabbitMqSettings;
-import com.oyindonesia.support.IntegrationTestEnvironment;
-import com.oyindonesia.support.PostgresTestContainerSupport;
-import com.oyindonesia.support.RabbitMqTestContainerSupport;
+import com.oyindonesia.support.BaseIntegrationTest;
 import com.oyindonesia.support.RabbitMqTestTopology;
 import com.oyindonesia.web.SparkWebConfigurer;
 import com.rabbitmq.client.Channel;
@@ -25,10 +23,6 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.containers.RabbitMQContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 import spark.Spark;
 
 import java.net.ServerSocket;
@@ -44,14 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@Testcontainers(disabledWithoutDocker = true)
-class OrderServiceImplIT {
-
-    @Container
-    static PostgreSQLContainer<?> postgres = PostgresTestContainerSupport.create();
-
-    @Container
-    static RabbitMQContainer rabbit = RabbitMqTestContainerSupport.create();
+class OrderServiceImplIT extends BaseIntegrationTest {
 
     private static final Gson GSON = GsonFactory.create();
     private static final HttpClient HTTP_CLIENT = HttpClient.newHttpClient();
@@ -61,10 +48,7 @@ class OrderServiceImplIT {
 
     @BeforeAll
     static void beforeAll() throws Exception {
-        // Apply container configuration as system properties
-        String orderDbUrl = PostgresTestContainerSupport.createModuleDatabase(postgres, "order_db");
-        IntegrationTestEnvironment.applyDatabase(postgres, orderDbUrl);
-        IntegrationTestEnvironment.applyRabbitMq(rabbit);
+        initializeEnvironment("order_db");
 
         Database.migrate();
 
@@ -107,7 +91,6 @@ class OrderServiceImplIT {
         }
         Spark.stop();
         Spark.awaitStop();
-        IntegrationTestEnvironment.clear();
     }
 
     // -----------------------------------------------------------------------

@@ -1,0 +1,10 @@
+dependencies {
+    // Expose Testcontainers, JUnit, and Awaitility to main compile classpath
+    implementation platform("org.testcontainers:testcontainers-bom:${testcontainersVersion}")
+    implementation 'org.testcontainers:junit-jupiter'
+    implementation 'org.testcontainers:postgresql'
+    implementation 'org.testcontainers:rabbitmq'
+    implementation "org.awaitility:awaitility:${awaitilityVersion}"
+    implementation platform('org.junit:junit-bom:5.10.0')
+    implementation 'org.junit.jupiter:junit-jupiter'
+}
