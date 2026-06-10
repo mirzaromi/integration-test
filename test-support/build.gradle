@@ -1,0 +1,20 @@
+/**
+ * test-support is a shared module providing base classes, executors, and helpers
+ * for integration tests across all microservice modules.
+ *
+ * Because its classes live in the `main` sourceset (so they can be referenced
+ * by sibling modules' integrationTest sourceset), all test infrastructure deps
+ * (JUnit, Testcontainers, Awaitility) must be declared as `implementation`
+ * rather than `testImplementation`.
+ */
+dependencies {
+    implementation platform("org.testcontainers:testcontainers-bom:${testcontainersVersion}")
+    implementation 'org.testcontainers:postgresql'
+    implementation 'org.testcontainers:rabbitmq'
+
+    implementation platform('org.junit:junit-bom:5.10.0')
+    implementation 'org.junit.jupiter:junit-jupiter'
+    implementation 'org.junit.jupiter:junit-jupiter-params'
+
+    implementation "org.awaitility:awaitility:${awaitilityVersion}"
+}

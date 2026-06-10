@@ -1,0 +1,17 @@
+{
+  "description": "POST /orders - missing required fields returns 400",
+  "type": "http",
+  "request": {
+    "method": "POST",
+    "path": "/orders",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {}
+  },
+  "assertions": {
+    "http": {
+      "status": 400
+    }
+  }
+}

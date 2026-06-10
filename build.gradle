@@ -75,6 +75,10 @@ subprojects {
         integrationTestImplementation 'org.testcontainers:postgresql'
         integrationTestImplementation 'org.testcontainers:rabbitmq'
         integrationTestImplementation "org.awaitility:awaitility:${awaitilityVersion}"
+
+        if (project.name != 'test-support') {
+            integrationTestImplementation project(':test-support')
+        }
     }
 
     tasks.named('test') {
