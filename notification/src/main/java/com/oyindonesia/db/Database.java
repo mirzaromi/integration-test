@@ -8,9 +8,12 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 public final class Database {
 
     private static final Logger log = LoggerFactory.getLogger(Database.class);
+    private static final AtomicBoolean MIGRATED = new AtomicBoolean(false);
 
     private static final String DEFAULT_JDBC_URL = "jdbc:postgresql://localhost:5432/notification_db";
 
@@ -18,6 +21,9 @@ public final class Database {
     }
 
     public static void migrate() {
+        if (!MIGRATED.compareAndSet(false, true)) {
+            return;
+        }
         String jdbcUrl = jdbcUrl();
         log.info("Running Flyway migrations on {}", jdbcUrl);
         try {
