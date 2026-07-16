@@ -1,5 +1,6 @@
 package com.oyindonesia.support;
 
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.containers.RabbitMQContainer;
 
@@ -25,6 +26,11 @@ public final class IntegrationTestEnvironment {
         setProperty("RABBITMQ_USER", rabbit.getAdminUsername());
         setProperty("RABBITMQ_PASSWORD", rabbit.getAdminPassword());
         setProperty("RABBITMQ_VHOST", "/");
+    }
+
+    public static void applyRedis(GenericContainer<?> redis) {
+        setProperty("REDIS_HOST", redis.getHost());
+        setProperty("REDIS_PORT", String.valueOf(redis.getMappedPort(6379)));
     }
 
     public static void clear() {

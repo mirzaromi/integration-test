@@ -17,6 +17,7 @@ import org.slf4j.LoggerFactory;
 import spark.Request;
 import spark.Response;
 
+import static spark.Spark.get;
 import static spark.Spark.halt;
 import static spark.Spark.post;
 
@@ -36,7 +37,8 @@ public class OrderController {
 
     public void registerRoutes() {
         post("/orders", (request, response) -> gson.toJson(createOrder(request, response)));
-        log.info("Registered POST /orders");
+        get("/orders/:id", (request, response) -> gson.toJson(getOrder(request, response)));
+        log.info("Registered POST /orders and GET /orders/:id");
     }
 
     /**
@@ -76,6 +78,31 @@ public class OrderController {
             return null;
         } catch (Exception e) {
             log.error("Unexpected error in POST /orders", e);
+            halt(500, gson.toJson(new ErrorResponse(e.getMessage())));
+            return null;
+        }
+    }
+
+    public OrderResponse getOrder(Request request, Response response) {
+        response.type("application/json");
+        long id;
+        try {
+            id = Long.parseLong(request.params(":id"));
+        } catch (NumberFormatException e) {
+            halt(400, gson.toJson(new ErrorResponse("invalid order ID format")));
+            return null;
+        }
+
+        try {
+            Order order = orderService.getOrder(id);
+            if (order == null) {
+                halt(404, gson.toJson(new ErrorResponse("order not found")));
+                return null;
+            }
+            response.status(200);
+            return OrderResponse.from(order);
+        } catch (Exception e) {
+            log.error("Failed to get order", e);
             halt(500, gson.toJson(new ErrorResponse(e.getMessage())));
             return null;
         }

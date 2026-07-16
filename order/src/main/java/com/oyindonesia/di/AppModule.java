@@ -18,11 +18,15 @@ import com.oyindonesia.messaging.RabbitMqSettings;
 import com.oyindonesia.validation.JakartaRequestValidator;
 import com.oyindonesia.validation.RequestValidator;
 
+import com.oyindonesia.config.RedisSettings;
+import redis.clients.jedis.JedisPooled;
+
 public class AppModule extends AbstractModule {
 
     @Override
     protected void configure() {
         bind(RabbitMqSettings.class).in(Singleton.class);
+        bind(RedisSettings.class).in(Singleton.class);
         bind(OrderRepository.class).to(JdbcOrderRepository.class).in(Singleton.class);
         bind(OrderService.class).to(OrderServiceImpl.class).in(Singleton.class);
         bind(OrderEventPublisher.class).to(RabbitMqOrderEventPublisher.class).in(Singleton.class);
@@ -36,5 +40,11 @@ public class AppModule extends AbstractModule {
     @Singleton
     Gson provideGson() {
         return GsonFactory.create();
+    }
+
+    @Provides
+    @Singleton
+    JedisPooled provideJedisPooled(RedisSettings settings) {
+        return settings.createJedisPooled();
     }
 }

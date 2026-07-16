@@ -4,6 +4,8 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Holds the HTTP response body as a key-value map and resolves
@@ -45,5 +47,27 @@ public final class ResponseContext {
             return context.get(fieldName);
         }
         return value;
+    }
+
+    /**
+     * Resolves all "$response.&lt;field&gt;" placeholders embedded inside a string template.
+     *
+     * Example:
+     *   resolveTemplate("order:$response.id", {"id": 42.0}) → "order:42"
+     */
+    public static String resolveTemplate(String template, Map<String, Object> context) {
+        Pattern pattern = Pattern.compile(Pattern.quote(PREFIX) + "(\\w+)");
+        Matcher matcher = pattern.matcher(template);
+        StringBuilder sb = new StringBuilder();
+        while (matcher.find()) {
+            String fieldName = matcher.group(1);
+            Object resolved = context.get(fieldName);
+            String replacement = resolved == null ? matcher.group(0)
+                    : String.valueOf(resolved instanceof Double d && d == Math.floor(d) && !Double.isInfinite(d)
+                            ? d.longValue() : resolved);
+            matcher.appendReplacement(sb, Matcher.quoteReplacement(replacement));
+        }
+        matcher.appendTail(sb);
+        return sb.toString();
     }
 }

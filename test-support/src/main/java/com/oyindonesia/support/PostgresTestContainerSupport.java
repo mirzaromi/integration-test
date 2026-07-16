@@ -40,6 +40,10 @@ public final class PostgresTestContainerSupport {
         try (Connection conn = DriverManager.getConnection(adminUrl, adminUser, adminPassword);
              Statement stmt = conn.createStatement()) {
             stmt.execute("CREATE DATABASE " + databaseName);
+        } catch (java.sql.SQLException e) {
+            if (!"42P04".equals(e.getSQLState())) {
+                throw e;
+            }
         }
 
         // Replace the default "test" database name with the module-specific one

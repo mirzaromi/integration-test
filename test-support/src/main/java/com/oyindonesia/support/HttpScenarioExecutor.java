@@ -6,6 +6,7 @@ import com.oyindonesia.support.scenario.AssertionsDefinition;
 import com.oyindonesia.support.scenario.DatabaseAssertionDefinition;
 import com.oyindonesia.support.scenario.HttpAssertionDefinition;
 import com.oyindonesia.support.scenario.RabbitMqAssertionDefinition;
+import com.oyindonesia.support.scenario.RedisAssertionDefinition;
 import com.oyindonesia.support.scenario.RequestDefinition;
 import com.oyindonesia.support.scenario.ScenarioDefinition;
 import com.rabbitmq.client.Channel;
@@ -91,6 +92,11 @@ public class HttpScenarioExecutor {
         // 5. Assert RabbitMQ message
         if (assertions.getRabbitmq() != null) {
             assertRabbitMq(assertions.getRabbitmq(), responseCtx);
+        }
+
+        // 6. Assert Redis cache
+        if (assertions.getRedis() != null) {
+            assertRedis(assertions.getRedis(), responseCtx);
         }
     }
 
@@ -226,5 +232,31 @@ public class HttpScenarioExecutor {
         factory.setPassword(System.getProperty("RABBITMQ_PASSWORD"));
         factory.setVirtualHost(System.getProperty("RABBITMQ_VHOST", "/"));
         return factory;
+    }
+
+    private void assertRedis(RedisAssertionDefinition redisAssertion,
+                             Map<String, Object> responseCtx) throws Exception {
+        String redisHost = System.getProperty("REDIS_HOST");
+        String redisPortStr = System.getProperty("REDIS_PORT");
+        if (redisHost == null || redisPortStr == null) {
+            throw new IllegalStateException("Redis environment not initialized (REDIS_HOST/REDIS_PORT properties are missing)");
+        }
+        int redisPort = Integer.parseInt(redisPortStr);
+
+        try (redis.clients.jedis.JedisPooled jedisClient = new redis.clients.jedis.JedisPooled(redisHost, redisPort)) {
+            String resolvedKey = ResponseContext.resolveTemplate(redisAssertion.getKey(), responseCtx);
+            String cachedVal = jedisClient.get(resolvedKey);
+            assertNotNull(cachedVal, "Expected Redis key to exist: " + resolvedKey);
+
+            Map<String, Object> actual = gson.fromJson(cachedVal,
+                    new com.google.gson.reflect.TypeToken<Map<String, Object>>() {}.getType());
+
+            for (Map.Entry<String, Object> entry : redisAssertion.getMatch().entrySet()) {
+                Object expected = ResponseContext.resolve(entry.getValue(), responseCtx);
+                Object actualVal = actual.get(entry.getKey());
+                assertNotNull(actualVal, "Redis cached message missing field: " + entry.getKey());
+                assertValuesEqual(entry.getKey(), expected, actualVal);
+            }
+        }
     }
 }

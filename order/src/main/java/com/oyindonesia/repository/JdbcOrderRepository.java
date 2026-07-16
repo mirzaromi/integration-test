@@ -52,4 +52,27 @@ public class JdbcOrderRepository implements OrderRepository {
             }
         }
     }
+
+    @Override
+    public Order findById(long id) throws SQLException {
+        log.debug("Querying order by id={}", id);
+        String sql = "SELECT id, customer_name, item, quantity, created_at FROM orders WHERE id = ?";
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, id);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    Timestamp createdAt = resultSet.getTimestamp("created_at");
+                    return new Order(
+                            resultSet.getLong("id"),
+                            resultSet.getString("customer_name"),
+                            resultSet.getString("item"),
+                            resultSet.getInt("quantity"),
+                            createdAt.toInstant()
+                    );
+                }
+                return null;
+            }
+        }
+    }
 }

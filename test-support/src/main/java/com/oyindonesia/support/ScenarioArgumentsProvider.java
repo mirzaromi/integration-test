@@ -27,7 +27,17 @@ public class ScenarioArgumentsProvider implements ArgumentsProvider {
     @Override
     public Stream<? extends Arguments> provideArguments(ExtensionContext context) {
         ClassLoader cl = Thread.currentThread().getContextClassLoader();
-        URL dirUrl = cl.getResource(SCENARIOS_DIR);
+
+        String targetDir = SCENARIOS_DIR;
+        Class<?> testClass = context.getTestClass().orElse(null);
+        if (testClass != null) {
+            String classSpecificDir = SCENARIOS_DIR + "/" + testClass.getSimpleName();
+            if (cl.getResource(classSpecificDir) != null) {
+                targetDir = classSpecificDir;
+            }
+        }
+
+        URL dirUrl = cl.getResource(targetDir);
         if (dirUrl == null) {
             return Stream.empty();
         }
@@ -48,8 +58,9 @@ public class ScenarioArgumentsProvider implements ArgumentsProvider {
         List<File> sorted = Arrays.asList(jsonFiles);
         Collections.sort(sorted);
 
+        final String relativeDir = targetDir;
         return sorted.stream()
-                .map(f -> SCENARIOS_DIR + "/" + f.getName())
+                .map(f -> relativeDir + "/" + f.getName())
                 .map(ScenarioLoader::load)
                 .map(Arguments::of);
     }

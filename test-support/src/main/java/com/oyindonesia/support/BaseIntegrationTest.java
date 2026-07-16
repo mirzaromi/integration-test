@@ -2,6 +2,7 @@ package com.oyindonesia.support;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.TestInstance;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.containers.RabbitMQContainer;
 
@@ -9,7 +10,7 @@ import org.testcontainers.containers.RabbitMQContainer;
  * Base class for all integration tests.
  *
  * Responsibilities:
- * - Starts PostgreSQL and RabbitMQ Testcontainers once via a static initializer
+ * - Starts PostgreSQL, RabbitMQ and Redis Testcontainers once via a static initializer
  *   (Singleton Container Pattern) — containers are shared across all test classes
  *   in the same JVM/module.
  * - Provides {@link #initializeEnvironment(String)} to wire the container coordinates
@@ -25,15 +26,17 @@ public abstract class BaseIntegrationTest {
 
     protected static final PostgreSQLContainer<?> postgres = PostgresTestContainerSupport.create();
     protected static final RabbitMQContainer rabbit = RabbitMqTestContainerSupport.create();
+    protected static final GenericContainer<?> redis = RedisTestContainerSupport.create();
 
     static {
         postgres.start();
         rabbit.start();
+        redis.start();
     }
 
     /**
      * Creates the module-specific database schema inside the shared Postgres container
-     * and wires all DB + RabbitMQ coordinates into system properties.
+     * and wires all DB + RabbitMQ + Redis coordinates into system properties.
      *
      * @param databaseName the schema name to create (e.g. "order_db", "notification_db")
      */
@@ -41,6 +44,7 @@ public abstract class BaseIntegrationTest {
         String dbUrl = PostgresTestContainerSupport.createModuleDatabase(postgres, databaseName);
         IntegrationTestEnvironment.applyDatabase(postgres, dbUrl);
         IntegrationTestEnvironment.applyRabbitMq(rabbit);
+        IntegrationTestEnvironment.applyRedis(redis);
     }
 
     @AfterAll
