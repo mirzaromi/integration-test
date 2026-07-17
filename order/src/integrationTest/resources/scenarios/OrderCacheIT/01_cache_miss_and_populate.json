@@ -1,45 +1,50 @@
 {
   "description": "POST /orders - Cache Miss: new order is persisted in DB and automatically populated in Redis cache",
-  "type": "http",
-  "request": {
-    "method": "POST",
-    "path": "/orders",
-    "headers": {
-      "Content-Type": "application/json"
-    },
-    "body": {
-      "customerName": "Alice",
-      "item": "Espresso",
-      "quantity": 1
-    }
-  },
-  "assertions": {
-    "http": {
-      "status": 201,
-      "body": {
-        "customerName": "Alice",
-        "item": "Espresso",
-        "quantity": 1
-      }
-    },
-    "database": {
-      "table": "orders",
-      "where": {
-        "id": "$response.id"
+  "steps": [
+    {
+      "name": "cache_miss_populate",
+      "type": "http",
+      "request": {
+        "method": "POST",
+        "path": "/orders",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "customerName": "Alice",
+          "item": "Espresso",
+          "quantity": 1
+        }
       },
-      "match": {
-        "customer_name": "Alice",
-        "item": "Espresso",
-        "quantity": 1
-      }
-    },
-    "redis": {
-      "key": "order:$response.id",
-      "match": {
-        "customerName": "Alice",
-        "item": "Espresso",
-        "quantity": 1
+      "assertions": {
+        "http": {
+          "status": 201,
+          "body": {
+            "customerName": "Alice",
+            "item": "Espresso",
+            "quantity": 1
+          }
+        },
+        "database": {
+          "table": "orders",
+          "where": {
+            "id": "$response.id"
+          },
+          "match": {
+            "customer_name": "Alice",
+            "item": "Espresso",
+            "quantity": 1
+          }
+        },
+        "redis": {
+          "key": "order:$response.id",
+          "match": {
+            "customerName": "Alice",
+            "item": "Espresso",
+            "quantity": 1
+          }
+        }
       }
     }
-  }
+  ]
 }

@@ -15,7 +15,7 @@ import com.oyindonesia.model.Order;
 import com.oyindonesia.repository.JdbcOrderRepository;
 import com.oyindonesia.repository.OrderRepository;
 import com.oyindonesia.support.BaseHttpIntegrationTest;
-import com.oyindonesia.support.HttpScenarioExecutor;
+import com.oyindonesia.support.RabbitMqTestTopology;
 import com.oyindonesia.support.RabbitMqTestTopology;
 import com.oyindonesia.support.ScenarioTest;
 import com.oyindonesia.support.scenario.ScenarioDefinition;
@@ -72,7 +72,7 @@ class OrderCacheIT extends BaseHttpIntegrationTest {
     }
 
     @BeforeEach
-    void setupCache() {
+    void setupMock() {
         Mockito.reset(repositorySpy);
         try {
             Mockito.doThrow(new SQLException("Database is down"))
@@ -82,14 +82,10 @@ class OrderCacheIT extends BaseHttpIntegrationTest {
             throw new RuntimeException(e);
         }
         jedis.flushAll();
-
-        // Pre-populate for cache hit scenario
-        Order cachedOrder = new Order(999L, "Charlie", "Latte", 1, java.time.Instant.now());
-        jedis.set("order:999", gson.toJson(cachedOrder));
     }
 
     @ScenarioTest
     void run(ScenarioDefinition scenario) throws Exception {
-        new HttpScenarioExecutor(getBaseUrl()).execute(scenario);
+        new com.oyindonesia.support.ScenarioExecutor(getBaseUrl()).execute(scenario);
     }
 }

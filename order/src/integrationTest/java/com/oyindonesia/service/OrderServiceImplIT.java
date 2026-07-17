@@ -9,7 +9,7 @@ import com.oyindonesia.di.AppModule;
 import com.oyindonesia.messaging.RabbitMqOrderEventPublisher;
 import com.oyindonesia.messaging.RabbitMqSettings;
 import com.oyindonesia.support.BaseHttpIntegrationTest;
-import com.oyindonesia.support.HttpScenarioExecutor;
+import com.oyindonesia.support.BaseHttpIntegrationTest;
 import com.oyindonesia.support.RabbitMqTestTopology;
 import com.oyindonesia.support.ScenarioTest;
 import com.oyindonesia.support.scenario.ScenarioDefinition;
@@ -71,6 +71,6 @@ class OrderServiceImplIT extends BaseHttpIntegrationTest {
 
     @ScenarioTest
     void run(ScenarioDefinition scenario) throws Exception {
-        new HttpScenarioExecutor(getBaseUrl()).execute(scenario);
+        new com.oyindonesia.support.ScenarioExecutor(getBaseUrl()).execute(scenario);
     }
 }

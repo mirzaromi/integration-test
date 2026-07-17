@@ -1,0 +1,221 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": "string"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/step"
+      }
+    }
+  },
+  "required": [
+    "steps"
+  ],
+  "definitions": {
+    "step": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "http",
+            "event"
+          ]
+        },
+        "seed": {
+          "$ref": "#/definitions/seed"
+        },
+        "request": {
+          "$ref": "#/definitions/request"
+        },
+        "publish": {
+          "$ref": "#/definitions/publish"
+        },
+        "assertions": {
+          "$ref": "#/definitions/assertions"
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "seed": {
+      "type": "object",
+      "properties": {
+        "database": {
+          "type": "object",
+          "properties": {
+            "table": {
+              "type": "string"
+            },
+            "data": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "table",
+            "data"
+          ]
+        },
+        "redis": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "value": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "key",
+            "value"
+          ]
+        },
+        "rabbitmq": {
+          "type": "object",
+          "properties": {
+            "exchange": {
+              "type": "string"
+            },
+            "routingKey": {
+              "type": "string"
+            },
+            "message": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "exchange",
+            "routingKey",
+            "message"
+          ]
+        }
+      }
+    },
+    "request": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "headers": {
+          "type": "object"
+        },
+        "body": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "path"
+      ]
+    },
+    "publish": {
+      "type": "object",
+      "properties": {
+        "exchange": {
+          "type": "string"
+        },
+        "exchangeType": {
+          "type": "string"
+        },
+        "routingKey": {
+          "type": "string"
+        },
+        "queue": {
+          "type": "string"
+        },
+        "message": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "exchange",
+        "exchangeType",
+        "routingKey",
+        "message"
+      ]
+    },
+    "assertions": {
+      "type": "object",
+      "properties": {
+        "http": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "integer"
+            },
+            "body": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "status"
+          ]
+        },
+        "database": {
+          "type": "object",
+          "properties": {
+            "table": {
+              "type": "string"
+            },
+            "awaitSeconds": {
+              "type": "integer"
+            },
+            "where": {
+              "type": "object"
+            },
+            "match": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "table",
+            "match"
+          ]
+        },
+        "redis": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "match": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "key",
+            "match"
+          ]
+        },
+        "rabbitmq": {
+          "type": "object",
+          "properties": {
+            "queue": {
+              "type": "string"
+            },
+            "message": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "queue",
+            "message"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,18 +1,14 @@
 package com.oyindonesia.support.scenario;
 
+import java.util.List;
+
 public class ScenarioDefinition {
 
     private String description;
-    private String type; // "http" or "event"
-    private RequestDefinition request;
-    private PublishDefinition publish;
-    private AssertionsDefinition assertions;
+    private List<StepDefinition> steps;
 
     public String getDescription() { return description; }
-    public String getType() { return type; }
-    public RequestDefinition getRequest() { return request; }
-    public PublishDefinition getPublish() { return publish; }
-    public AssertionsDefinition getAssertions() { return assertions; }
+    public List<StepDefinition> getSteps() { return steps; }
 
     @Override
     public String toString() { return description; }

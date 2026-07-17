@@ -1,46 +1,51 @@
 {
   "description": "POST /orders - happy path: 201 + DB row persisted + event published",
-  "type": "http",
-  "request": {
-    "method": "POST",
-    "path": "/orders",
-    "headers": {
-      "Content-Type": "application/json"
-    },
-    "body": {
-      "customerName": "Alice",
-      "item": "Coffee",
-      "quantity": 2
-    }
-  },
-  "assertions": {
-    "http": {
-      "status": 201,
-      "body": {
-        "customerName": "Alice",
-        "item": "Coffee",
-        "quantity": 2
-      }
-    },
-    "database": {
-      "table": "orders",
-      "where": {
-        "id": "$response.id"
+  "steps": [
+    {
+      "name": "create_order",
+      "type": "http",
+      "request": {
+        "method": "POST",
+        "path": "/orders",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "customerName": "Alice",
+          "item": "Coffee",
+          "quantity": 2
+        }
       },
-      "match": {
-        "customer_name": "Alice",
-        "item": "Coffee",
-        "quantity": 2
-      }
-    },
-    "rabbitmq": {
-      "queue": "notification.order-created",
-      "message": {
-        "orderId": "$response.id",
-        "customerName": "Alice",
-        "item": "Coffee",
-        "quantity": 2
+      "assertions": {
+        "http": {
+          "status": 201,
+          "body": {
+            "customerName": "Alice",
+            "item": "Coffee",
+            "quantity": 2
+          }
+        },
+        "database": {
+          "table": "orders",
+          "where": {
+            "id": "$response.id"
+          },
+          "match": {
+            "customer_name": "Alice",
+            "item": "Coffee",
+            "quantity": 2
+          }
+        },
+        "rabbitmq": {
+          "queue": "notification.order-created",
+          "message": {
+            "orderId": "$response.id",
+            "customerName": "Alice",
+            "item": "Coffee",
+            "quantity": 2
+          }
+        }
       }
     }
-  }
+  ]
 }

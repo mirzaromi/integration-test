@@ -1,29 +1,34 @@
 {
   "description": "Consuming order.created event from RabbitMQ persists notification to DB",
-  "type": "event",
-  "publish": {
-    "exchange": "order.exchange",
-    "exchangeType": "direct",
-    "routingKey": "order.created",
-    "queue": "notification.order-created",
-    "message": {
-      "orderId": 99,
-      "customerName": "Bob",
-      "item": "Tea",
-      "quantity": 1
-    }
-  },
-  "assertions": {
-    "database": {
-      "table": "notifications",
-      "awaitSeconds": 15,
-      "where": {
-        "order_id": 99
+  "steps": [
+    {
+      "name": "publish_order_created",
+      "type": "event",
+      "publish": {
+        "exchange": "order.exchange",
+        "exchangeType": "direct",
+        "routingKey": "order.created",
+        "queue": "notification.order-created",
+        "message": {
+          "orderId": 99,
+          "customerName": "Bob",
+          "item": "Tea",
+          "quantity": 1
+        }
       },
-      "match": {
-        "message": "Order 99 placed: Bob ordered 1 x Tea",
-        "channel": "amqp"
+      "assertions": {
+        "database": {
+          "table": "notifications",
+          "awaitSeconds": 15,
+          "where": {
+            "order_id": 99
+          },
+          "match": {
+            "message": "Order 99 placed: Bob ordered 1 x Tea",
+            "channel": "amqp"
+          }
+        }
       }
     }
-  }
+  ]
 }

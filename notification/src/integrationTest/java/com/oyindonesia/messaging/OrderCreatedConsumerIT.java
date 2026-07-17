@@ -5,7 +5,7 @@ import com.google.inject.Injector;
 import com.oyindonesia.db.Database;
 import com.oyindonesia.di.AppModule;
 import com.oyindonesia.support.BaseIntegrationTest;
-import com.oyindonesia.support.EventScenarioExecutor;
+import com.oyindonesia.support.BaseIntegrationTest;
 import com.oyindonesia.support.RabbitMqTestTopology;
 import com.oyindonesia.support.ScenarioTest;
 import com.oyindonesia.support.scenario.ScenarioDefinition;
@@ -55,6 +55,6 @@ class OrderCreatedConsumerIT extends BaseIntegrationTest {
 
     @ScenarioTest
     void run(ScenarioDefinition scenario) throws Exception {
-        new EventScenarioExecutor().execute(scenario);
+        new com.oyindonesia.support.ScenarioExecutor(null).execute(scenario);
     }
 }

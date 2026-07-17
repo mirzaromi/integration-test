@@ -1,28 +1,44 @@
 {
   "description": "GET /orders/999 - Cache Hit: order is served from Redis cache even though DB throws an exception",
-  "type": "http",
-  "request": {
-    "method": "GET",
-    "path": "/orders/999",
-    "headers": {}
-  },
-  "assertions": {
-    "http": {
-      "status": 200,
-      "body": {
-        "id": 999,
-        "customerName": "Charlie",
-        "item": "Latte",
-        "quantity": 1
-      }
-    },
-    "redis": {
-      "key": "order:999",
-      "match": {
-        "customerName": "Charlie",
-        "item": "Latte",
-        "quantity": 1
+  "steps": [
+    {
+      "name": "cache_hit",
+      "type": "http",
+      "seed": {
+        "redis": {
+          "key": "order:999",
+          "value": {
+            "id": 999,
+            "customerName": "Charlie",
+            "item": "Latte",
+            "quantity": 1
+          }
+        }
+      },
+      "request": {
+        "method": "GET",
+        "path": "/orders/999",
+        "headers": {}
+      },
+      "assertions": {
+        "http": {
+          "status": 200,
+          "body": {
+            "id": 999,
+            "customerName": "Charlie",
+            "item": "Latte",
+            "quantity": 1
+          }
+        },
+        "redis": {
+          "key": "order:999",
+          "match": {
+            "customerName": "Charlie",
+            "item": "Latte",
+            "quantity": 1
+          }
+        }
       }
     }
-  }
+  ]
 }
