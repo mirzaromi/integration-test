@@ -97,6 +97,18 @@ subprojects {
         // Integration tests hit real Docker containers (Postgres, Redis, RabbitMQ)
         // whose state Gradle cannot track — always re-run them.
         outputs.upToDateWhen { false }
+
+        reports {
+            html.outputLocation = layout.buildDirectory.dir('reports/tests/integrationTest')
+            junitXml.outputLocation = layout.buildDirectory.dir('test-results/integrationTest')
+        }
+
+        testLogging {
+            events 'passed', 'skipped', 'failed'
+            exceptionFormat 'full'
+            showCauses true
+            showStackTraces true
+        }
     }
 
     tasks.named('check') {
@@ -104,6 +116,28 @@ subprojects {
     }
 }
 
+tasks.register('integrationTestReport', TestReport) {
+    description = 'Generates an aggregated HTML report for all integration tests.'
+    group = 'verification'
+    destinationDirectory = layout.buildDirectory.dir('reports/integrationTest')
+    reportOn subprojects.collect { it.tasks.named('integrationTest') }
+}
+
 tasks.register('integrationTest') {
     dependsOn subprojects.collect { it.tasks.named('integrationTest') }
+    finalizedBy tasks.named('integrationTestReport')
+
+    doLast {
+        def reportDir = layout.buildDirectory.dir('reports/integrationTest').get().asFile
+        println ''
+        println 'Integration test reports:'
+        println "  aggregated: file://${reportDir.absolutePath}/index.html"
+        subprojects.findAll { sub ->
+            sub.layout.buildDirectory.dir('reports/tests/integrationTest').get().asFile.exists()
+        }.each { sub ->
+            def moduleReport = sub.layout.buildDirectory.dir('reports/tests/integrationTest').get().asFile
+            println "  ${sub.name}: file://${moduleReport.absolutePath}/index.html"
+        }
+        println ''
+    }
 }

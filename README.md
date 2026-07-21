@@ -50,6 +50,20 @@ Integration tests live under `src/integrationTest/java`. They start their own Po
 
 `./gradlew check` runs **unit tests only**. Use `integrationTest` for full infrastructure verification.
 
+### Integration test reports
+
+After `./gradlew integrationTest`, Gradle prints report locations and generates HTML + JUnit XML output:
+
+| Report | Path |
+|--------|------|
+| Aggregated (all modules) | `build/reports/integrationTest/index.html` |
+| Order module | `order/build/reports/tests/integrationTest/index.html` |
+| Notification module | `notification/build/reports/tests/integrationTest/index.html` |
+
+Each scenario JSON file appears as its own test case in the report (for example, `POST /orders - happy path: 201 + DB row persisted + event published`).
+
+CI uploads these reports as the `integration-test-report` artifact on every run.
+
 Build a single module:
 
 ```bash
