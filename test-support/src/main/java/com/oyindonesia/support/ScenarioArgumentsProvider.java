@@ -9,12 +9,15 @@ import org.junit.jupiter.params.support.AnnotationConsumer;
 import java.util.stream.Stream;
 
 /**
- * JUnit 5 {@link ArgumentsProvider} that loads a single scenario JSON file
- * declared explicitly on the {@link ScenarioTest} annotation.
+ * JUnit 5 {@link ArgumentsProvider} that loads scenario JSON declared on
+ * {@link ScenarioTest}.
  *
  * <p>The provider receives the annotation via {@link AnnotationConsumer}, reads
  * its {@link ScenarioTest#value()} attribute (a classpath-relative path), and
- * delegates loading to {@link ScenarioLoader}.</p>
+ * delegates loading to {@link ScenarioLoader#loadAll(String)}.</p>
+ *
+ * <p>A file may define one scenario or many. Each scenario becomes its own
+ * parameterized test invocation and appears separately in the report.</p>
  *
  * <p>No directory scanning is performed. The binding between an IT class and its
  * scenario file is explicit and visible in the source code.</p>
@@ -31,7 +34,6 @@ public class ScenarioArgumentsProvider
 
     @Override
     public Stream<? extends Arguments> provideArguments(ExtensionContext context) {
-        ScenarioDefinition scenario = ScenarioLoader.load(scenarioFile);
-        return Stream.of(Arguments.of(scenario));
+        return ScenarioLoader.loadAll(scenarioFile).stream().map(Arguments::of);
     }
 }

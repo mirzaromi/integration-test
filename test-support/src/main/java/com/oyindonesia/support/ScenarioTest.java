@@ -11,13 +11,20 @@ import java.lang.annotation.Target;
 /**
  * Meta-annotation for scenario-driven integration tests.
  *
- * Each IT class must declare exactly <em>one</em> scenario file via {@link #value()}.
- * That file may contain multiple named steps — but the binding between test class
- * and scenario file is explicit and visible in source code.
+ * <p>The {@link #value()} path may define:</p>
+ * <ul>
+ *   <li>One scenario/test case: {@code { "description": "...", "steps": [...] }}</li>
+ *   <li>Many scenarios/test cases: {@code { "scenarios": [ {...}, {...} ] }}</li>
+ *   <li>Many scenarios/test cases: {@code [ {...}, {...} ]}</li>
+ * </ul>
+ *
+ * <p>Within a single scenario, {@code steps[]} are executed in order as one flow.
+ * Multiple scenarios in the same file become separate parameterized test cases in
+ * the report.</p>
  *
  * Usage:
  * <pre>
- *   &#64;ScenarioTest("scenarios/OrderServiceImplIT/create_order_happy_path.json")
+ *   &#64;ScenarioTest("scenarios/OrderServiceImplIT/order_scenarios.json")
  *   void run(ScenarioDefinition scenario) throws Exception {
  *       new ScenarioExecutor(getBaseUrl()).execute(scenario);
  *   }

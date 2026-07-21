@@ -11,5 +11,7 @@ public class ScenarioDefinition {
     public List<StepDefinition> getSteps() { return steps; }
 
     @Override
-    public String toString() { return description; }
+    public String toString() {
+        return description != null && !description.isBlank() ? description : "Unnamed scenario";
+    }
 }
