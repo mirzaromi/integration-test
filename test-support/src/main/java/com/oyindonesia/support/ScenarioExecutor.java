@@ -95,25 +95,9 @@ public class ScenarioExecutor {
     private void executeSeed(SeedDefinition seed, ResponseContext responseCtx) throws Exception {
         if (seed.getDatabase() != null) {
             DatabaseSeedDefinition dbSeed = seed.getDatabase();
-            StringBuilder sql = new StringBuilder("INSERT INTO ").append(dbSeed.getTable()).append(" (");
-            StringBuilder values = new StringBuilder("VALUES (");
-            List<Object> params = new ArrayList<>();
-
-            for (Map.Entry<String, Object> entry : dbSeed.getData().entrySet()) {
-                sql.append(entry.getKey()).append(", ");
-                values.append("?, ");
-                params.add(responseCtx.resolve(entry.getValue()));
-            }
-
-            // Remove trailing commas
-            String query = sql.substring(0, sql.length() - 2) + ") " + values.substring(0, values.length() - 2) + ")";
-
             try (java.sql.Connection conn = DriverManager.getConnection(System.getProperty("DB_URL"), System.getProperty("DB_USER"), System.getProperty("DB_PASSWORD"));
-                 PreparedStatement ps = conn.prepareStatement(query)) {
-                for (int i = 0; i < params.size(); i++) {
-                    AssertionUtils.setSmartParameter(ps, i + 1, params.get(i));
-                }
-                ps.executeUpdate();
+                 java.sql.Statement stmt = conn.createStatement()) {
+                stmt.execute(dbSeed.getSql());
             }
         }
 

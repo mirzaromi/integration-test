@@ -16,7 +16,7 @@ import com.oyindonesia.repository.JdbcOrderRepository;
 import com.oyindonesia.repository.OrderRepository;
 import com.oyindonesia.support.BaseHttpIntegrationTest;
 import com.oyindonesia.support.RabbitMqTestTopology;
-import com.oyindonesia.support.RabbitMqTestTopology;
+
 import com.oyindonesia.support.ScenarioTest;
 import com.oyindonesia.support.scenario.ScenarioDefinition;
 import com.oyindonesia.web.SparkWebConfigurer;
@@ -84,8 +84,13 @@ class OrderCacheIT extends BaseHttpIntegrationTest {
         jedis.flushAll();
     }
 
-    @ScenarioTest
-    void run(ScenarioDefinition scenario) throws Exception {
+    @ScenarioTest("scenarios/OrderCacheIT/01_cache_miss_and_populate.json")
+    void runCacheMiss(ScenarioDefinition scenario) throws Exception {
+        new com.oyindonesia.support.ScenarioExecutor(getBaseUrl()).execute(scenario);
+    }
+
+    @ScenarioTest("scenarios/OrderCacheIT/02_cache_hit_db_bypassed.json")
+    void runCacheHit(ScenarioDefinition scenario) throws Exception {
         new com.oyindonesia.support.ScenarioExecutor(getBaseUrl()).execute(scenario);
     }
 }

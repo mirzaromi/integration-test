@@ -9,8 +9,8 @@ import com.oyindonesia.di.AppModule;
 import com.oyindonesia.messaging.RabbitMqOrderEventPublisher;
 import com.oyindonesia.messaging.RabbitMqSettings;
 import com.oyindonesia.support.BaseHttpIntegrationTest;
-import com.oyindonesia.support.BaseHttpIntegrationTest;
 import com.oyindonesia.support.RabbitMqTestTopology;
+
 import com.oyindonesia.support.ScenarioTest;
 import com.oyindonesia.support.scenario.ScenarioDefinition;
 import com.oyindonesia.web.SparkWebConfigurer;
@@ -69,8 +69,13 @@ class OrderServiceImplIT extends BaseHttpIntegrationTest {
     // Scenario-driven tests — each JSON file = 1 test case in the report
     // -----------------------------------------------------------------------
 
-    @ScenarioTest
-    void run(ScenarioDefinition scenario) throws Exception {
+    @ScenarioTest("scenarios/OrderServiceImplIT/create_order_happy_path.json")
+    void runHappyPath(ScenarioDefinition scenario) throws Exception {
+        new com.oyindonesia.support.ScenarioExecutor(getBaseUrl()).execute(scenario);
+    }
+
+    @ScenarioTest("scenarios/OrderServiceImplIT/create_order_missing_fields.json")
+    void runMissingFields(ScenarioDefinition scenario) throws Exception {
         new com.oyindonesia.support.ScenarioExecutor(getBaseUrl()).execute(scenario);
     }
 }

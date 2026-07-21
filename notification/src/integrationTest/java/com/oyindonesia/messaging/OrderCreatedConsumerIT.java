@@ -5,7 +5,7 @@ import com.google.inject.Injector;
 import com.oyindonesia.db.Database;
 import com.oyindonesia.di.AppModule;
 import com.oyindonesia.support.BaseIntegrationTest;
-import com.oyindonesia.support.BaseIntegrationTest;
+
 import com.oyindonesia.support.RabbitMqTestTopology;
 import com.oyindonesia.support.ScenarioTest;
 import com.oyindonesia.support.scenario.ScenarioDefinition;
@@ -53,8 +53,8 @@ class OrderCreatedConsumerIT extends BaseIntegrationTest {
     // Scenario-driven tests — each JSON file = 1 test case in the report
     // -----------------------------------------------------------------------
 
-    @ScenarioTest
-    void run(ScenarioDefinition scenario) throws Exception {
+    @ScenarioTest("scenarios/order_event_persists_notification.json")
+    void runOrderEventPersistsNotification(ScenarioDefinition scenario) throws Exception {
         new com.oyindonesia.support.ScenarioExecutor(null).execute(scenario);
     }
 }

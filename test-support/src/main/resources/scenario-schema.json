@@ -52,16 +52,13 @@
         "database": {
           "type": "object",
           "properties": {
-            "table": {
-              "type": "string"
-            },
-            "data": {
-              "type": "object"
+            "sql": {
+              "type": "string",
+              "description": "A raw SQL statement to execute before the step (e.g. INSERT INTO orders ...)"
             }
           },
           "required": [
-            "table",
-            "data"
+            "sql"
           ]
         },
         "redis": {
