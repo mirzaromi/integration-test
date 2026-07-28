@@ -1,218 +1,262 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "type": "object",
-  "properties": {
-    "description": {
-      "type": "string"
-    },
-    "steps": {
-      "type": "array",
-      "items": {
-        "$ref": "#/definitions/step"
-      }
-    }
-  },
-  "required": [
-    "steps"
-  ],
-  "definitions": {
-    "step": {
+  "title": "Integration test scenario",
+  "description": "Editor-facing description of the scenario vocabulary. Structural validation is performed by ScenarioLoader at load time, and handler keys are validated by HandlerRegistry when a step runs; this file exists so editors can offer completion and inline documentation.",
+  "oneOf": [
+    { "$ref": "#/definitions/scenario" },
+    {
       "type": "object",
       "properties": {
-        "name": {
-          "type": "string"
-        },
-        "type": {
-          "type": "string",
-          "enum": [
-            "http",
-            "event"
-          ]
-        },
-        "seed": {
-          "$ref": "#/definitions/seed"
-        },
-        "request": {
-          "$ref": "#/definitions/request"
-        },
-        "publish": {
-          "$ref": "#/definitions/publish"
-        },
-        "assertions": {
-          "$ref": "#/definitions/assertions"
+        "scenarios": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/scenario" }
         }
       },
-      "required": [
-        "type"
-      ]
+      "required": ["scenarios"]
     },
+    {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/scenario" }
+    }
+  ],
+  "definitions": {
+    "scenario": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "Shown as the test case name in the report."
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/step" }
+        }
+      },
+      "required": ["steps"]
+    },
+
+    "step": {
+      "type": "object",
+      "description": "Seed state, perform exactly one trigger, then assert.",
+      "properties": {
+        "name": { "type": "string" },
+        "type": {
+          "type": "string",
+          "description": "Selects the trigger handler. Built in: 'http', 'event'. Custom handlers may register additional types.",
+          "examples": ["http", "event"]
+        },
+        "seed": { "$ref": "#/definitions/seed" },
+        "request": { "$ref": "#/definitions/request" },
+        "publish": { "$ref": "#/definitions/publish" },
+        "assertions": { "$ref": "#/definitions/assertions" }
+      },
+      "required": ["type"]
+    },
+
     "seed": {
       "type": "object",
+      "description": "Each key selects a seed handler by name.",
       "properties": {
         "database": {
           "type": "object",
           "properties": {
             "sql": {
               "type": "string",
-              "description": "A raw SQL statement to execute before the step (e.g. INSERT INTO orders ...)"
+              "description": "Raw SQL executed before the step. Supports $response.* and $step[n].* placeholders."
             }
           },
-          "required": [
-            "sql"
-          ]
+          "required": ["sql"]
         },
         "redis": {
           "type": "object",
           "properties": {
             "key": {
-              "type": "string"
+              "type": "string",
+              "description": "Cache key. Supports placeholders, e.g. 'order:$response.id'."
             },
-            "value": {
-              "type": "object"
+            "value": { "type": "object" },
+            "ttlSeconds": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Optional expiry, for exercising expiry-dependent behaviour."
             }
           },
-          "required": [
-            "key",
-            "value"
-          ]
+          "required": ["key", "value"]
         },
         "rabbitmq": {
           "type": "object",
           "properties": {
-            "exchange": {
-              "type": "string"
-            },
-            "routingKey": {
-              "type": "string"
-            },
-            "message": {
-              "type": "object"
-            }
+            "exchange": { "type": "string" },
+            "routingKey": { "type": "string" },
+            "message": { "type": "object" }
           },
-          "required": [
-            "exchange",
-            "routingKey",
-            "message"
-          ]
+          "required": ["exchange", "routingKey", "message"]
         }
       }
     },
+
     "request": {
       "type": "object",
+      "description": "Configuration for a step of type 'http'.",
       "properties": {
         "method": {
-          "type": "string"
+          "type": "string",
+          "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"]
         },
         "path": {
-          "type": "string"
+          "type": "string",
+          "description": "Path appended to the base URL. Supports placeholders, e.g. '/orders/$step[0].response.id'."
         },
         "headers": {
-          "type": "object"
+          "type": "object",
+          "additionalProperties": { "type": "string" }
         },
         "body": {
-          "type": "object"
+          "type": "object",
+          "description": "Placeholders are resolved throughout. A value that is exactly one placeholder keeps the referenced value's type."
         }
       },
-      "required": [
-        "method",
-        "path"
-      ]
+      "required": ["method", "path"]
     },
+
     "publish": {
       "type": "object",
+      "description": "Configuration for a step of type 'event'.",
       "properties": {
-        "exchange": {
-          "type": "string"
-        },
+        "exchange": { "type": "string" },
         "exchangeType": {
-          "type": "string"
+          "type": "string",
+          "enum": ["direct", "fanout", "topic", "headers"],
+          "default": "direct"
         },
-        "routingKey": {
-          "type": "string"
-        },
+        "routingKey": { "type": "string" },
         "queue": {
-          "type": "string"
+          "type": "string",
+          "description": "When set, the queue is declared and bound before publishing."
         },
-        "message": {
-          "type": "object"
-        }
+        "message": { "type": "object" }
       },
-      "required": [
-        "exchange",
-        "exchangeType",
-        "routingKey",
-        "message"
-      ]
+      "required": ["exchange", "routingKey", "message"]
     },
+
     "assertions": {
       "type": "object",
+      "description": "Each key selects an assertion handler by name.",
       "properties": {
         "http": {
           "type": "object",
+          "description": "Checks the response captured by this step's trigger. Never retried.",
           "properties": {
-            "status": {
-              "type": "integer"
-            },
+            "status": { "type": "integer" },
             "body": {
-              "type": "object"
+              "type": "object",
+              "description": "Field-by-field expectations. Values may be literals or operators.",
+              "additionalProperties": { "$ref": "#/definitions/expectedValue" }
             }
           },
-          "required": [
-            "status"
-          ]
+          "required": ["status"]
         },
         "database": {
           "type": "object",
           "properties": {
-            "table": {
-              "type": "string"
-            },
-            "awaitSeconds": {
-              "type": "integer"
-            },
+            "table": { "type": "string" },
             "where": {
-              "type": "object"
+              "type": "object",
+              "description": "Columns used to locate the row. Supports placeholders."
             },
             "match": {
-              "type": "object"
-            }
+              "type": "object",
+              "description": "Columns to check on the located row.",
+              "additionalProperties": { "$ref": "#/definitions/expectedValue" }
+            },
+            "exists": {
+              "type": "boolean",
+              "default": true,
+              "description": "Set false to assert that no row matches 'where' — used to prove a rejected request wrote nothing."
+            },
+            "awaitSeconds": { "$ref": "#/definitions/awaitSeconds" },
+            "pollMillis": { "$ref": "#/definitions/pollMillis" }
           },
-          "required": [
-            "table",
-            "match"
-          ]
+          "required": ["table"]
         },
         "redis": {
           "type": "object",
           "properties": {
-            "key": {
-              "type": "string"
-            },
+            "key": { "type": "string" },
             "match": {
-              "type": "object"
-            }
+              "type": "object",
+              "additionalProperties": { "$ref": "#/definitions/expectedValue" }
+            },
+            "exists": {
+              "type": "boolean",
+              "default": true,
+              "description": "Set false to assert the key is absent — used to prove an eviction or a deliberate cache bypass."
+            },
+            "awaitSeconds": { "$ref": "#/definitions/awaitSeconds" },
+            "pollMillis": { "$ref": "#/definitions/pollMillis" }
           },
-          "required": [
-            "key",
-            "match"
-          ]
+          "required": ["key"]
         },
         "rabbitmq": {
           "type": "object",
+          "description": "Reading a message consumes it, so this assertion waits for arrival and then checks fields once.",
           "properties": {
-            "queue": {
-              "type": "string"
-            },
+            "queue": { "type": "string" },
             "message": {
-              "type": "object"
-            }
+              "type": "object",
+              "additionalProperties": { "$ref": "#/definitions/expectedValue" }
+            },
+            "empty": {
+              "type": "boolean",
+              "default": false,
+              "description": "Set true to assert nothing was published — used to prove a failed operation emitted no event."
+            },
+            "awaitSeconds": { "$ref": "#/definitions/awaitSeconds" },
+            "pollMillis": { "$ref": "#/definitions/pollMillis" }
           },
-          "required": [
-            "queue",
-            "message"
-          ]
+          "required": ["queue"]
         }
       }
+    },
+
+    "awaitSeconds": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How long this assertion may keep retrying while an asynchronous side effect lands. Defaults to the suite-wide budget (5s); 0 means check exactly once."
+    },
+
+    "pollMillis": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Interval between retries. Defaults to the suite-wide value (100ms)."
+    },
+
+    "expectedValue": {
+      "description": "A literal (numbers compare by value across types) or one of the operators below.",
+      "anyOf": [
+        { "type": ["string", "number", "boolean", "null"] },
+        {
+          "type": "string",
+          "examples": [
+            "$IGNORE",
+            "$NOT_NULL",
+            "$NULL",
+            "$MATCHES: [A-Z][a-z]+",
+            "$CONTAINS: text",
+            "$STARTS_WITH: pre",
+            "$ENDS_WITH: post",
+            "$GT: 5",
+            "$GTE: 5",
+            "$LT: 5",
+            "$LTE: 5",
+            "$ONE_OF: email|sms|amqp",
+            "$SIZE: 3"
+          ]
+        }
+      ]
     }
   }
 }

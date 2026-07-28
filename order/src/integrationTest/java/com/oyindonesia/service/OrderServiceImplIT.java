@@ -78,4 +78,14 @@ class OrderServiceImplIT extends BaseHttpIntegrationTest {
     void runMissingFields(ScenarioDefinition scenario) throws Exception {
         new com.oyindonesia.support.ScenarioExecutor(getBaseUrl()).execute(scenario);
     }
+
+    @ScenarioTest("scenarios/OrderServiceImplIT/create_then_fetch_order.json")
+    void runCreateThenFetch(ScenarioDefinition scenario) throws Exception {
+        new com.oyindonesia.support.ScenarioExecutor(getBaseUrl()).execute(scenario);
+    }
+
+    @ScenarioTest("scenarios/OrderServiceImplIT/rejected_order_writes_nothing.json")
+    void runRejectedOrderWritesNothing(ScenarioDefinition scenario) throws Exception {
+        new com.oyindonesia.support.ScenarioExecutor(getBaseUrl()).execute(scenario);
+    }
 }

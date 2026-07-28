@@ -1,0 +1,12 @@
+{
+  "description": "http step that forgot its request block",
+  "steps": [
+    {
+      "name": "create",
+      "type": "http",
+      "publish": {
+        "exchange": "order.exchange"
+      }
+    }
+  ]
+}

@@ -55,6 +55,6 @@ class OrderCreatedConsumerIT extends BaseIntegrationTest {
 
     @ScenarioTest("scenarios/order_event_persists_notification.json")
     void runOrderEventPersistsNotification(ScenarioDefinition scenario) throws Exception {
-        new com.oyindonesia.support.ScenarioExecutor(null).execute(scenario);
+        new com.oyindonesia.support.ScenarioExecutor().execute(scenario);
     }
 }

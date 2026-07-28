@@ -1,0 +1,15 @@
+[
+  {
+    "description": "bare array shape",
+    "steps": [
+      {
+        "name": "get",
+        "type": "http",
+        "request": {
+          "method": "GET",
+          "path": "/health"
+        }
+      }
+    ]
+  }
+]

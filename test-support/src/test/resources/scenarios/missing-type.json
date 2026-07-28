@@ -1,0 +1,12 @@
+{
+  "description": "step without a type",
+  "steps": [
+    {
+      "name": "nameless",
+      "request": {
+        "method": "GET",
+        "path": "/orders"
+      }
+    }
+  ]
+}

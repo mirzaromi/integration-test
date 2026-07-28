@@ -1,0 +1,70 @@
+{
+  "description": "POST /orders then GET it back - a two-step flow chained through $step[0].response.id",
+  "steps": [
+    {
+      "name": "create_order",
+      "type": "http",
+      "request": {
+        "method": "POST",
+        "path": "/orders",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "customerName": "Dana",
+          "item": "Matcha",
+          "quantity": 3
+        }
+      },
+      "assertions": {
+        "http": {
+          "status": 201,
+          "body": {
+            "id": "$NOT_NULL",
+            "customerName": "$MATCHES: [A-Z][a-z]+",
+            "item": "Matcha",
+            "quantity": "$GT: 2",
+            "createdAt": "$NOT_NULL"
+          }
+        }
+      }
+    },
+    {
+      "name": "fetch_created_order",
+      "type": "http",
+      "request": {
+        "method": "GET",
+        "path": "/orders/$step[0].response.id"
+      },
+      "assertions": {
+        "http": {
+          "status": 200,
+          "body": {
+            "id": "$step[0].response.id",
+            "customerName": "Dana",
+            "item": "$ONE_OF: Matcha|Coffee|Tea",
+            "quantity": 3
+          }
+        },
+        "database": {
+          "table": "orders",
+          "where": {
+            "id": "$step[0].response.id"
+          },
+          "match": {
+            "customer_name": "Dana",
+            "item": "$CONTAINS: atch",
+            "quantity": "$GTE: 3"
+          }
+        },
+        "redis": {
+          "key": "order:$step[0].response.id",
+          "match": {
+            "customerName": "Dana",
+            "quantity": 3
+          }
+        }
+      }
+    }
+  ]
+}

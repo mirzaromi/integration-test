@@ -1,0 +1,16 @@
+{
+  "description": "assertion block that is not an object",
+  "steps": [
+    {
+      "name": "create",
+      "type": "http",
+      "request": {
+        "method": "GET",
+        "path": "/orders"
+      },
+      "assertions": {
+        "http": "status 200"
+      }
+    }
+  ]
+}

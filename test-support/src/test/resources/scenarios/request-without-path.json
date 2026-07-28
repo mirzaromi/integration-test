@@ -1,0 +1,12 @@
+{
+  "description": "request missing its path",
+  "steps": [
+    {
+      "name": "create",
+      "type": "http",
+      "request": {
+        "method": "POST"
+      }
+    }
+  ]
+}

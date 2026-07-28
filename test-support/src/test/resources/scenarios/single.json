@@ -1,0 +1,21 @@
+{
+  "description": "single scenario shape",
+  "steps": [
+    {
+      "name": "create",
+      "type": "http",
+      "request": {
+        "method": "POST",
+        "path": "/orders",
+        "body": {
+          "item": "Coffee"
+        }
+      },
+      "assertions": {
+        "http": {
+          "status": 201
+        }
+      }
+    }
+  ]
+}

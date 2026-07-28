@@ -1,0 +1,33 @@
+{
+  "scenarios": [
+    {
+      "description": "first case",
+      "steps": [
+        {
+          "name": "get",
+          "type": "http",
+          "request": {
+            "method": "GET",
+            "path": "/orders/1"
+          }
+        }
+      ]
+    },
+    {
+      "description": "second case",
+      "steps": [
+        {
+          "name": "publish",
+          "type": "event",
+          "publish": {
+            "exchange": "order.exchange",
+            "routingKey": "order.created",
+            "message": {
+              "orderId": 1
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
